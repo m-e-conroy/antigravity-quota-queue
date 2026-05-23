@@ -1,0 +1,135 @@
+{
+  "name": "antigravity-quota-guard",
+  "displayName": "Quota Guard for Antigravity",
+  "description": "Monitors model usage quotas and queues AI requests near the limit — auto-resumes when quota replenishes.",
+  "version": "1.0.0",
+  "publisher": "quota-guard",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "keywords": ["antigravity", "quota", "rate-limit", "queue", "gemini", "claude"],
+  "icon": "media/icon.png",
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "quotaGuard.showQueue",
+        "title": "Quota Guard: Show Request Queue",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "quotaGuard.clearQueue",
+        "title": "Quota Guard: Clear Request Queue"
+      },
+      {
+        "command": "quotaGuard.drainQueue",
+        "title": "Quota Guard: Send All Queued Requests Now"
+      },
+      {
+        "command": "quotaGuard.addToQueue",
+        "title": "Quota Guard: Add Prompt to Queue"
+      },
+      {
+        "command": "quotaGuard.showDashboard",
+        "title": "Quota Guard: Open Quota Dashboard"
+      },
+      {
+        "command": "quotaGuard.refreshNow",
+        "title": "Quota Guard: Refresh Quota Now"
+      },
+      {
+        "command": "quotaGuard.togglePause",
+        "title": "Quota Guard: Toggle Queue Pause"
+      }
+    ],
+    "configuration": {
+      "title": "Quota Guard",
+      "properties": {
+        "quotaGuard.pauseThreshold": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Queue new requests when any active model drops below this % remaining quota."
+        },
+        "quotaGuard.warningThreshold": {
+          "type": "number",
+          "default": 25,
+          "minimum": 5,
+          "maximum": 75,
+          "description": "Show a warning notification when quota drops below this %."
+        },
+        "quotaGuard.pollIntervalSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 10,
+          "maximum": 300,
+          "description": "How often (in seconds) to poll the Antigravity language server for quota data."
+        },
+        "quotaGuard.autoResumeQueue": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically send queued requests once quota has replenished above the pause threshold."
+        },
+        "quotaGuard.autoResumeCooldownSeconds": {
+          "type": "number",
+          "default": 15,
+          "minimum": 5,
+          "maximum": 120,
+          "description": "Wait this many seconds after quota replenishes before auto-sending queued requests."
+        },
+        "quotaGuard.maxQueueSize": {
+          "type": "number",
+          "default": 50,
+          "minimum": 5,
+          "maximum": 500,
+          "description": "Maximum number of requests to hold in the queue."
+        },
+        "quotaGuard.modelsToWatch": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Model IDs to monitor. Leave empty to monitor all models with active quota."
+        },
+        "quotaGuard.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show quota status in the VS Code status bar."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "quotaGuard",
+          "title": "Quota Guard",
+          "icon": "$(shield)"
+        }
+      ]
+    },
+    "views": {
+      "quotaGuard": [
+        {
+          "id": "quotaGuard.queueView",
+          "name": "Request Queue"
+        },
+        {
+          "id": "quotaGuard.modelView",
+          "name": "Model Quotas"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^2.22.0"
+  }
+}
